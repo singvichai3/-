@@ -411,7 +411,7 @@ async function discoverMainByRoom() {
     const clientId = await ensureClientId();
     const manualHost = getManualMainHost();
     const manualPort = getManualMainPort(State.connection.port || 39730);
-    setConnectionStatus(manualHost ? 'กำลังเชื่อมต่อเครื่องหลักตาม IP ที่ระบุ...' : 'กำลังค้นหาเครื่องหลัก...', false);
+    setConnectionStatus(manualHost ? 'กำลังเชื่อมต่อเครื่องหลัก (และค้นหาอัตโนมัติหาก IP เปลี่ยน)...' : 'กำลังค้นหาเครื่องหลักใน LAN...', false);
     const found = await api.discoverMainByRoom({ roomCode, host: manualHost, port: manualPort || State.connection.port || 39730, clientName, clientId, timeoutMs: 5000 });
     const port = manualPort || found.port || 39730;
     State.connection = { host: found.host, port, roomCode: found.roomCode, name: found.name, clientId, connected: true };
@@ -422,7 +422,8 @@ async function discoverMainByRoom() {
     const portInput = document.getElementById('main-port-input');
     if (hostInput) hostInput.value = found.host || '';
     if (portInput) portInput.value = String(port);
-    setConnectionStatus(`ออนไลน์: ${found.name || 'เครื่องหลัก'} ${found.host}:${port}`, true, `เจอเครื่องหลักล่าสุด ${new Date().toLocaleTimeString('th-TH')}`);
+    const viaLabel = found.discoveredVia === 'subnet-scan' ? ' (สแกน LAN)' : found.discoveredVia === 'udp' ? ' (อัตโนมัติ)' : '';
+    setConnectionStatus(`ออนไลน์: ${found.name || 'เครื่องหลัก'} ${found.host}:${port}${viaLabel}`, true, `เจอเครื่องหลักล่าสุด ${new Date().toLocaleTimeString('th-TH')}`);
     startConnectionMonitor();
     showNotification('✅ เจอเครื่องหลักและเชื่อมต่อสำเร็จ', 'success');
   } catch (error) {

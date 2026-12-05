@@ -377,13 +377,18 @@ async function renderNetworkMonitor(options = {}) {
         const status = await api.getNetworkServerStatus();
         const clients = Array.isArray(status.clients) ? status.clients : [];
         const addresses = Array.isArray(status.addresses) ? status.addresses : [];
-        const addressText = addresses.map(item => `${item.address}${item.recommended ? ' ⭐' : ''}`).join(' / ') || status.recommendedAddress || '-';
+        const physicalAddresses = addresses.filter(item => !item.virtual);
+        const displayAddresses = physicalAddresses.length ? physicalAddresses : addresses;
+        const addressText = displayAddresses.map(item => `${item.address}${item.name ? ` (${item.name})` : ''}${item.recommended ? ' ⭐' : ''}`).join(' / ') || status.recommendedAddress || '-';
+        const discoveryText = status.udpDiscoveryActive
+            ? `HTTP ${status.port || '-'} • UDP ค้นหาอัตโนมัติ ${status.discoveryPort || '-'}`
+            : `HTTP ${status.port || '-'} (UDP ปิดอยู่ — ใช้สแกน/กรอก IP ตรง)`;
         const summaryHtml = `
             <div class="lan-monitor-grid">
                 <div class="lan-monitor-card"><h3>รหัสห้อง</h3><div class="lan-monitor-value">${escapeHtml(status.roomCode || '-')}</div><div class="lan-client-meta">ให้เครื่องรองใช้รหัสนี้ในการจับคู่</div></div>
-                <div class="lan-monitor-card"><h3>IP เครื่องหลัก</h3><div class="lan-monitor-value" style="font-size:17px;">${escapeHtml(status.recommendedAddress || '-')}</div><div class="lan-client-meta">ทั้งหมด: ${escapeHtml(addressText)}</div></div>
+                <div class="lan-monitor-card"><h3>IP เครื่องหลัก</h3><div class="lan-monitor-value" style="font-size:17px;">${escapeHtml(status.recommendedAddress || '-')}</div><div class="lan-client-meta">LAN: ${escapeHtml(addressText)}</div></div>
                 <div class="lan-monitor-card"><h3>เครื่องลูก</h3><div class="lan-monitor-value">${Number(status.clientCount || 0)}</div><div class="lan-client-meta">ถูกตัด: ${Number(status.blockedCount || 0)} เครื่อง</div></div>
-                <div class="lan-monitor-card"><h3>พอร์ต</h3><div class="lan-monitor-value">${escapeHtml(status.port || '-')}</div><div class="lan-client-meta">HTTP health/submit ผ่าน LAN</div></div>
+                <div class="lan-monitor-card"><h3>พอร์ต</h3><div class="lan-monitor-value">${escapeHtml(status.port || '-')}</div><div class="lan-client-meta">${escapeHtml(discoveryText)}</div></div>
             </div>`;
         const clientHtml = clients.length ? clients.map(client => {
             const blocked = Boolean(client.blocked);

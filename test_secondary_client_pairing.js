@@ -495,7 +495,7 @@ async function testLanServerFallsBackWhenHttpPortIsBusy() {
   const busyServer = http.createServer((_req, res) => res.end('busy'));
   await new Promise((resolve, reject) => {
     busyServer.once('error', reject);
-    busyServer.listen(0, '127.0.0.1', resolve);
+    busyServer.listen(0, '0.0.0.0', resolve);
   });
   const busyPort = busyServer.address().port;
   const server = createLocalNetworkServer({
@@ -517,6 +517,66 @@ async function testLanServerFallsBackWhenHttpPortIsBusy() {
   }
 }
 
+async function testAdapterPrioritizationAndSubnetScanFallback() {
+  const { getPrivateIpv4Addresses, getSubnetScanHosts } = require('./lan-pairing');
+  const { createLocalNetworkServer } = require('./local-network-server');
+  const { findMainByRoomCode } = require('./secondary-network');
+
+  const sorted = getPrivateIpv4Addresses({
+    'vEthernet (WSL)': [{ family: 'IPv4', internal: false, address: '172.24.16.1', netmask: '255.255.240.0' }],
+    'VirtualBox Host-Only Network': [{ family: 'IPv4', internal: false, address: '192.168.56.1', netmask: '255.255.255.0' }],
+    'Wi-Fi': [{ family: 'IPv4', internal: false, address: '192.168.1.25', netmask: '255.255.255.0' }]
+  });
+  assert.strictEqual(sorted[0].address, '192.168.1.25', 'physical Wi-Fi adapter should rank ahead of WSL/VirtualBox');
+  assert.strictEqual(sorted[0].recommended, true);
+  assert.strictEqual(sorted.find(item => item.address === '172.24.16.1')?.virtual, true);
+  assert.strictEqual(sorted.find(item => item.address === '172.24.16.1')?.recommended, false);
+
+  const scanHosts = getSubnetScanHosts({
+    'Wi-Fi': [{ family: 'IPv4', internal: false, address: '192.168.1.25', netmask: '255.255.255.0' }]
+  });
+  assert.strictEqual(scanHosts.length, 253, 'subnet scan should generate 253 peer hosts on /24');
+  assert.ok(!scanHosts.includes('192.168.1.25'), 'subnet scan should exclude self IP');
+
+  const server = createLocalNetworkServer({
+    port: 0,
+    discoveryPort: 0,
+    roomCode: '654321',
+    sendToWorker: async () => ({ imported: 1, skipped: 0 }),
+    broadcastRefresh: () => {},
+    logger: { log() {}, warn() {}, error() {} }
+  });
+  try {
+    const status = await server.start();
+    const found = await findMainByRoomCode('654321', {
+      discoveryPort: 1, // unreachable UDP discovery port -> forces subnet HTTP scan fallback
+      timeoutMs: 300,
+      httpPort: status.port,
+      enableSubnetScan: true,
+      scanHosts: ['127.0.0.1'],
+      clientName: 'เครื่องรองทดสอบ',
+      clientId: 'sec-scan-test-001'
+    });
+    assert.strictEqual(found.host, '127.0.0.1');
+    assert.strictEqual(found.port, status.port);
+    assert.strictEqual(found.roomCode, '654321');
+    assert.strictEqual(found.discoveredVia, 'subnet-scan');
+
+    await assert.rejects(
+      () => findMainByRoomCode('999999', {
+        discoveryPort: 1,
+        timeoutMs: 200,
+        httpPort: status.port,
+        enableSubnetScan: true,
+        scanHosts: ['127.0.0.1']
+      }),
+      (error) => Boolean(error?.wrongRoomCode)
+    );
+  } finally {
+    server.stop();
+  }
+}
+
 async function main() {
   testPairingModuleContract();
   testMainProgramExposesRoomServer();
@@ -527,6 +587,7 @@ async function main() {
   testScriptsIncludeSecondaryBuild();
   await testLanServerStableClientBlocking();
   await testLanServerFallsBackWhenHttpPortIsBusy();
+  await testAdapterPrioritizationAndSubnetScanFallback();
   await testLanHmacRequestAuthentication();
   console.log('✅ secondary client pairing tests passed');
 }

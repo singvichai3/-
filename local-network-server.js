@@ -6,6 +6,7 @@ const { verifyLanHmacRequest, createNonceReplayCache } = require('./lan-security
 const {
   APP_ID,
   DISCOVERY_PORT,
+  DISCOVERY_MULTICAST_ADDR,
   DEFAULT_HTTP_PORT,
   DISCOVERY_REQUEST,
   DISCOVERY_RESPONSE,
@@ -205,6 +206,7 @@ function createLocalNetworkServer(options) {
       addresses,
       recommendedAddress: addresses.find(item => item.recommended)?.address || addresses[0]?.address || '127.0.0.1',
       started: Boolean(httpServer),
+      udpDiscoveryActive: Boolean(udpSocket),
       clientCount: clients.size,
       blockedCount: blockedClients.size,
       clients: Array.from(clients.values())
@@ -360,7 +362,7 @@ function createLocalNetworkServer(options) {
   }
 
   function startUdp() {
-    udpSocket = dgram.createSocket('udp4');
+    udpSocket = dgram.createSocket({ type: 'udp4', reuseAddr: true });
     udpSocket.on('message', (message, rinfo) => {
       const parsed = parseDiscoveryMessage(message);
       if (!parsed || parsed.type !== DISCOVERY_REQUEST || parsed.roomCode !== roomCode) return;
@@ -371,6 +373,7 @@ function createLocalNetworkServer(options) {
         // is the interface Windows actually used to reply, which is more
         // reliable than guessing among VPN/Docker/Hyper-V/LAN addresses.
         host: '',
+        addresses: getPrivateIpv4Addresses().map(item => item.address),
         name: os.hostname(),
         version
       });
@@ -380,12 +383,29 @@ function createLocalNetworkServer(options) {
     });
 
     return new Promise((resolve, reject) => {
-      udpSocket.once('error', reject);
+      const onBindError = (error) => {
+        udpSocket.off('error', onBindError);
+        if (error?.code === 'EADDRINUSE' && Number(discoveryPort) !== 0) {
+          logger.warn?.(`⚠️ discovery UDP port ${discoveryPort} ถูกใช้อยู่แล้ว — เปิดเฉพาะ HTTP ให้เครื่องรองสแกน/เชื่อมตรงแทน`);
+          try { udpSocket.close(); } catch { /* ignore */ }
+          udpSocket = null;
+          actualDiscoveryPort = 0;
+          resolve(0);
+          return;
+        }
+        reject(error);
+      };
+      udpSocket.once('error', onBindError);
       udpSocket.bind(discoveryPort, () => {
         actualDiscoveryPort = udpSocket.address()?.port || discoveryPort;
-        udpSocket.setBroadcast(true);
+        try { udpSocket.setBroadcast(true); } catch { /* ignore */ }
+        try { udpSocket.addMembership(DISCOVERY_MULTICAST_ADDR); } catch { /* ignore */ }
+        for (const iface of getPrivateIpv4Addresses()) {
+          if (!iface.recommended) continue;
+          try { udpSocket.addMembership(DISCOVERY_MULTICAST_ADDR, iface.address); } catch { /* ignore */ }
+        }
         if (typeof udpSocket.unref === 'function') udpSocket.unref();
-        udpSocket.off('error', reject);
+        udpSocket.off('error', onBindError);
         resolve(actualDiscoveryPort);
       });
     });
