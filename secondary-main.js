@@ -485,6 +485,23 @@ ipcMain.handle('discover-main-by-room', async (_event, payload = {}) => {
   const clientId = payload.clientId || saved.clientId || '';
   const manualHost = String(payload.host || '').trim().replace(/^https?:\/\//i, '').replace(/\/.*$/, '').slice(0, 253);
   const manualPort = normalizePortValue(payload.port || 39730);
+  const expectedCode = String(roomCode || '').replace(/\D/g, '');
+  const tryDirectHost = async (candidateHost) => {
+    const result = await healthCheck({
+      host: candidateHost,
+      port: manualPort,
+      roomCode,
+      clientName,
+      clientId,
+      timeoutMs: 2200
+    });
+    if (expectedCode && result.roomCode !== expectedCode) {
+      throw new Error(`เจอเครื่องหลักที่ ${candidateHost} แต่รหัสห้องไม่ตรงกัน กรุณาตรวจรหัสห้อง 6 หลัก`);
+    }
+    connection = saveLocalSettings({ ...saved, host: candidateHost, port: manualPort, roomCode, name: result.name || saved.name || 'เครื่องหลัก' });
+    return { ok: true, host: candidateHost, port: manualPort, roomCode: connection.roomCode, name: connection.name, version: result.version || '', discoveredVia: 'manual' };
+  };
+
   if (manualHost) {
     try {
       const result = await healthCheck({
@@ -493,17 +510,28 @@ ipcMain.handle('discover-main-by-room', async (_event, payload = {}) => {
         roomCode,
         clientName,
         clientId,
-        timeoutMs: 2500
+        timeoutMs: 2200
       });
-      const expectedCode = String(roomCode || '').replace(/\D/g, '');
       if (expectedCode && result.roomCode !== expectedCode) {
         throw new Error(`เจอเครื่องหลักที่ ${manualHost} แต่รหัสห้องไม่ตรงกัน กรุณาตรวจรหัสห้อง 6 หลัก`);
       }
-      connection = saveLocalSettings({ ...saved, host: manualHost, port: manualPort, roomCode, name: result.name || 'เครื่องหลัก' });
+      connection = saveLocalSettings({ ...saved, host: manualHost, port: manualPort, roomCode, name: result.name || saved.name || 'เครื่องหลัก' });
       return { ok: true, host: manualHost, port: manualPort, roomCode: connection.roomCode, name: connection.name, version: result.version || '', discoveredVia: 'manual' };
     } catch (error) {
       if (!error?.isNetworkError) throw error;
-      // Stale saved IP or unreachable manual host: fall through to automatic LAN discovery
+      // Stale saved IP or unreachable manual host: try saved hostname before full LAN scan
+    }
+  }
+
+  const savedHostname = String(saved.name || '').trim();
+  if (savedHostname && savedHostname !== manualHost && !/[\s:]/.test(savedHostname) && savedHostname !== 'เครื่องหลัก') {
+    for (const candidate of [savedHostname, `${savedHostname}.local`]) {
+      try {
+        const direct = await tryDirectHost(candidate);
+        return { ...direct, discoveredVia: 'hostname' };
+      } catch (error) {
+        if (!error?.isNetworkError) throw error;
+      }
     }
   }
 

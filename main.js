@@ -4,7 +4,7 @@
  * Anti-freeze + Memory Management + Auto-recovery
  */
 
-const { app, BrowserWindow, ipcMain, dialog, screen } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, screen, powerMonitor } = require('electron');
 const { spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
@@ -21,6 +21,7 @@ let requestId = 0;
 const pendingRequests = new Map();
 let isQuitting = false;
 let autoBackupTimer = null;
+let lanRefreshTimer = null;
 let isExportingPdf = false;
 let memoryMonitorTimer = null;
 let localNetworkServer = null;
@@ -396,6 +397,17 @@ async function startLocalNetworkServer() {
   try {
     const status = await localNetworkServer.start();
     persistRoomCode(status?.roomCode);
+    if (lanRefreshTimer) clearInterval(lanRefreshTimer);
+    lanRefreshTimer = setInterval(() => {
+      localNetworkServer?.refreshNetwork?.().catch(() => {});
+    }, 30000);
+    if (typeof lanRefreshTimer.unref === 'function') lanRefreshTimer.unref();
+    if (!startLocalNetworkServer._resumeBound && powerMonitor?.on) {
+      startLocalNetworkServer._resumeBound = true;
+      powerMonitor.on('resume', () => {
+        localNetworkServer?.refreshNetwork?.().catch(() => {});
+      });
+    }
     return status;
   } catch (error) {
     console.warn('⚠️ เปิดระบบเชื่อมต่อเครื่องรองไม่สำเร็จ:', error.message);
@@ -1187,6 +1199,37 @@ ipcMain.handle('allow-network-client', async (_event, payload = {}) => {
     console.error('allow-network-client error:', error);
     throw error;
   }
+});
+
+ipcMain.handle('open-lan-firewall-ports', async () => {
+  if (process.platform !== 'win32') {
+    return { ok: true, message: 'รองรับเฉพาะบน Windows' };
+  }
+  const status = localNetworkServer ? localNetworkServer.getStatus() : {};
+  const tcpPort = Number(status.port || 39730);
+  const udpPort = Number(status.discoveryPort || 39731);
+  const psScript = [
+    `Remove-NetFirewallRule -DisplayName 'RabLemRot-LAN-TCP','RabLemRot-LAN-UDP' -ErrorAction SilentlyContinue`,
+    `New-NetFirewallRule -DisplayName 'RabLemRot-LAN-TCP' -Direction Inbound -Protocol TCP -LocalPort ${tcpPort} -Action Allow -Profile Any | Out-Null`,
+    `New-NetFirewallRule -DisplayName 'RabLemRot-LAN-UDP' -Direction Inbound -Protocol UDP -LocalPort ${udpPort} -Action Allow -Profile Any | Out-Null`
+  ].join('; ');
+  const outerCmd = `Start-Process powershell -Verb RunAs -Wait -ArgumentList '-NoProfile -ExecutionPolicy Bypass -Command "${psScript.replace(/"/g, '\\"')}"'`;
+
+  await new Promise((resolve, reject) => {
+    const child = spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', outerCmd], {
+      windowsHide: true
+    });
+    let stderr = '';
+    child.stderr?.on('data', (chunk) => { stderr += chunk.toString('utf8'); });
+    child.on('error', reject);
+    child.on('close', (code) => {
+      if (code === 0) resolve();
+      else reject(new Error(stderr.trim() || 'ผู้ใช้ยกเลิกการขอสิทธิ์ Admin หรือเปิด Firewall ไม่สำเร็จ'));
+    });
+  });
+
+  await localNetworkServer?.refreshNetwork?.();
+  return { ok: true, tcpPort, udpPort };
 });
 
 ipcMain.handle('check-for-updates', async (event, payload) => {

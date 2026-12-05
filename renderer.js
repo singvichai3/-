@@ -388,7 +388,7 @@ async function renderNetworkMonitor(options = {}) {
                 <div class="lan-monitor-card"><h3>รหัสห้อง</h3><div class="lan-monitor-value">${escapeHtml(status.roomCode || '-')}</div><div class="lan-client-meta">ให้เครื่องรองใช้รหัสนี้ในการจับคู่</div></div>
                 <div class="lan-monitor-card"><h3>IP เครื่องหลัก</h3><div class="lan-monitor-value" style="font-size:17px;">${escapeHtml(status.recommendedAddress || '-')}</div><div class="lan-client-meta">LAN: ${escapeHtml(addressText)}</div></div>
                 <div class="lan-monitor-card"><h3>เครื่องลูก</h3><div class="lan-monitor-value">${Number(status.clientCount || 0)}</div><div class="lan-client-meta">ถูกตัด: ${Number(status.blockedCount || 0)} เครื่อง</div></div>
-                <div class="lan-monitor-card"><h3>พอร์ต</h3><div class="lan-monitor-value">${escapeHtml(status.port || '-')}</div><div class="lan-client-meta">${escapeHtml(discoveryText)}</div></div>
+                <div class="lan-monitor-card"><h3>พอร์ต</h3><div class="lan-monitor-value">${escapeHtml(status.port || '-')}</div><div class="lan-client-meta">${escapeHtml(discoveryText)}</div><div style="margin-top:8px;"><button class="btn btn-secondary lan-firewall-btn" type="button" style="font-size:12px; padding:5px 10px;">🛡️ เปิดพอร์ต Windows Firewall</button></div></div>
             </div>`;
         const clientHtml = clients.length ? clients.map(client => {
             const blocked = Boolean(client.blocked);
@@ -424,6 +424,20 @@ async function renderNetworkMonitor(options = {}) {
                 else disconnectNetworkClient(clientKey);
             });
         });
+        const firewallBtn = shell.querySelector('.lan-firewall-btn');
+        if (firewallBtn && api?.openLanFirewallPorts) {
+            firewallBtn.addEventListener('click', async () => {
+                firewallBtn.disabled = true;
+                try {
+                    const res = await api.openLanFirewallPorts();
+                    showNotification(`✅ เปิดพอร์ต Windows Firewall (TCP ${res.tcpPort} / UDP ${res.udpPort}) เรียบร้อยแล้ว`, 'success', 6000);
+                } catch (err) {
+                    showNotification(`❌ เปิดพอร์ต Firewall ไม่สำเร็จ: ${err.message}`, 'error', 7000);
+                } finally {
+                    firewallBtn.disabled = false;
+                }
+            });
+        }
     } catch (error) {
         if (showLoading || !shell.dataset.hasRendered) {
             shell.innerHTML = `<div class="lan-empty">โหลดมอนิเตอร์ไม่สำเร็จ: ${escapeHtml(error.message || error)}</div>`;

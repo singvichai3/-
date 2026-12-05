@@ -464,12 +464,46 @@ async function testConnection(showToast = true) {
     State.connectionMonitor.consecutiveFailures += 1;
     State.connectionMonitor.lastError = error.message;
     if (error.blocked) {
+      State.connectionMonitor.blocked = true;
       setConnectionStatus('ถูกตัดการเชื่อมต่อจากเครื่องหลัก', false, error.message);
       if (showToast) showNotification(`⛔ ${error.message}`, 'error', 8000);
       return false;
     }
+    State.connectionMonitor.blocked = false;
     setConnectionStatus(`หลุดการเชื่อมต่อ (${State.connectionMonitor.consecutiveFailures})`, false, error.message);
     if (showToast) showNotification(`❌ เชื่อมต่อไม่ได้: ${error.message}`, 'error', 6500);
+    return false;
+  }
+}
+
+async function tryAutoRediscoverMain() {
+  const roomCode = String(document.getElementById('room-code-input')?.value || State.connection.roomCode || '').replace(/\D/g, '');
+  if (!/^\d{6}$/.test(roomCode)) return false;
+  try {
+    const clientId = await ensureClientId();
+    const clientName = document.getElementById('client-name-input')?.value || 'โต๊ะพิมพ์ข้อมูล';
+    const found = await api.discoverMainByRoom({
+      roomCode,
+      host: State.connection.host || '',
+      port: State.connection.port || 39730,
+      clientName,
+      clientId,
+      timeoutMs: 3500
+    });
+    const port = found.port || State.connection.port || 39730;
+    State.connection = { host: found.host, port, roomCode: found.roomCode, name: found.name, clientId, connected: true };
+    await api.saveSecondarySettings(getSecondarySettingsPayload({ host: found.host, port, roomCode: found.roomCode, clientName, clientId }));
+    State.connectionMonitor.consecutiveFailures = 0;
+    State.connectionMonitor.blocked = false;
+    State.connectionMonitor.lastError = '';
+    State.connectionMonitor.lastOkAt = new Date().toISOString();
+    const hostInput = document.getElementById('main-host-input');
+    const portInput = document.getElementById('main-port-input');
+    if (hostInput) hostInput.value = found.host || '';
+    if (portInput) portInput.value = String(port);
+    setConnectionStatus(`ออนไลน์: ${found.name || 'เครื่องหลัก'} ${found.host}:${port} (ต่อกลับอัตโนมัติ)`, true, `เชื่อมต่อใหม่ล่าสุด ${new Date().toLocaleTimeString('th-TH')}`);
+    return true;
+  } catch {
     return false;
   }
 }
@@ -483,7 +517,10 @@ function startConnectionMonitor() {
     }
     State.connectionMonitor.busy = true;
     try {
-      await testConnection(false);
+      const ok = await testConnection(false);
+      if (!ok && !State.connectionMonitor.blocked && State.connectionMonitor.consecutiveFailures >= 3 && State.connectionMonitor.consecutiveFailures % 3 === 0) {
+        await tryAutoRediscoverMain();
+      }
     } finally {
       State.connectionMonitor.busy = false;
     }

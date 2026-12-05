@@ -548,6 +548,8 @@ async function testAdapterPrioritizationAndSubnetScanFallback() {
   });
   try {
     const status = await server.start();
+    const refreshed = await server.refreshNetwork();
+    assert.strictEqual(refreshed.started, true, 'refreshNetwork should keep server started');
     const found = await findMainByRoomCode('654321', {
       discoveryPort: 1, // unreachable UDP discovery port -> forces subnet HTTP scan fallback
       timeoutMs: 300,

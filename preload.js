@@ -31,6 +31,7 @@ contextBridge.exposeInMainWorld('api', {
   setNetworkRoomCode: (roomCode) => ipcRenderer.invoke('set-network-room-code', { roomCode }),
   disconnectNetworkClient: (clientKey, reason) => ipcRenderer.invoke('disconnect-network-client', { clientKey, reason }),
   allowNetworkClient: (clientKey) => ipcRenderer.invoke('allow-network-client', { clientKey }),
+  openLanFirewallPorts: () => ipcRenderer.invoke('open-lan-firewall-ports'),
   checkForUpdates: (payload) => ipcRenderer.invoke('check-for-updates', payload),
   downloadAndInstallUpdate: (payload) => ipcRenderer.invoke('download-and-install-update', payload),
 

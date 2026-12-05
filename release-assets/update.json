@@ -1,6 +1,6 @@
 {
-  "version": "1.0.21",
-  "url": "https://github.com/singvichai3/-/releases/download/V1.0.21/rab-lem-rot-tro-setup-1.0.21.exe",
-  "publishedAt": "2026-12-05T11:01:30.000+07:00",
-  "notes": "- อัปเกรดระบบค้นหาและเชื่อมต่อ LAN ระหว่างเครื่องหลักและเครื่องรอง:\n- โปรแกรมหลัก: รองรับ UDP Multicast (239.255.77.31) และจัดลำดับ IP การ์ด LAN จริงก่อนการ์ดจำลอง (WSL/Hyper-V/VirtualBox/VPN)\n- โปรแกรมรอง: ส่ง UDP ค้นหาทุกการ์ด LAN พร้อมกัน + สแกน IP วง LAN อัตโนมัติ (HTTP Subnet Scan) เมื่อ UDP ถูกบล็อก + สลับค้นหาอัตโนมัติเมื่อ IP เดิมเปลี่ยน"
+  "version": "1.0.22",
+  "url": "https://github.com/singvichai3/-/releases/download/V1.0.22/rab-lem-rot-tro-setup-1.0.22.exe",
+  "publishedAt": "2026-12-05T12:12:00.000+07:00",
+  "notes": "- อัปเกรดการเชื่อมต่อ LAN ให้เสถียรและต่อกลับอัตโนมัติ:\n- เครื่องรอง: ค้นหาเครื่องหลักใหม่อัตโนมัติเมื่อหลุดการเชื่อมต่อ (Auto-Reconnect) + รองรับการเชื่อมผ่านชื่อเครื่องหลัก (hostname) เมื่อ IP เปลี่ยน\n- เครื่องหลัก: รีเฟรช UDP Multicast อัตโนมัติหลังเครื่องตื่นจาก Sleep หรือเสียบสายแลนใหม่ + เพิ่มปุ่มเปิดพอร์ต Windows Firewall 1 คลิกในหน้า LAN Monitor"
 }

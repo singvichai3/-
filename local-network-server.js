@@ -361,6 +361,16 @@ function createLocalNetworkServer(options) {
     });
   }
 
+  function joinMulticastInterfaces() {
+    if (!udpSocket) return;
+    try { udpSocket.setBroadcast(true); } catch { /* ignore */ }
+    try { udpSocket.addMembership(DISCOVERY_MULTICAST_ADDR); } catch { /* ignore */ }
+    for (const iface of getPrivateIpv4Addresses()) {
+      if (!iface.recommended) continue;
+      try { udpSocket.addMembership(DISCOVERY_MULTICAST_ADDR, iface.address); } catch { /* ignore */ }
+    }
+  }
+
   function startUdp() {
     udpSocket = dgram.createSocket({ type: 'udp4', reuseAddr: true });
     udpSocket.on('message', (message, rinfo) => {
@@ -398,12 +408,7 @@ function createLocalNetworkServer(options) {
       udpSocket.once('error', onBindError);
       udpSocket.bind(discoveryPort, () => {
         actualDiscoveryPort = udpSocket.address()?.port || discoveryPort;
-        try { udpSocket.setBroadcast(true); } catch { /* ignore */ }
-        try { udpSocket.addMembership(DISCOVERY_MULTICAST_ADDR); } catch { /* ignore */ }
-        for (const iface of getPrivateIpv4Addresses()) {
-          if (!iface.recommended) continue;
-          try { udpSocket.addMembership(DISCOVERY_MULTICAST_ADDR, iface.address); } catch { /* ignore */ }
-        }
+        joinMulticastInterfaces();
         if (typeof udpSocket.unref === 'function') udpSocket.unref();
         udpSocket.off('error', onBindError);
         resolve(actualDiscoveryPort);
@@ -460,6 +465,14 @@ function createLocalNetworkServer(options) {
     },
     regenerateRoomCode() {
       roomCode = generateRoomCode();
+      return identity();
+    },
+    async refreshNetwork() {
+      if (udpSocket) {
+        joinMulticastInterfaces();
+      } else if (httpServer) {
+        try { await startUdp(); } catch { /* ignore */ }
+      }
       return identity();
     }
   };

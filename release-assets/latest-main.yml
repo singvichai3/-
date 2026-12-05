@@ -1,8 +1,8 @@
-version: 1.0.21
+version: 1.0.22
 files:
-  - url: rab-lem-rot-tro-setup-1.0.21.exe
-    sha512: zcpeEdR13Awd9H0ITC2mYUiE65bt2OxLsFL6goXbmc5ukWsVbNMpRUmGKogBUYTPzA3irGmNmxViqgITOPUq9Q==
-    size: 81567738
-path: rab-lem-rot-tro-setup-1.0.21.exe
-sha512: zcpeEdR13Awd9H0ITC2mYUiE65bt2OxLsFL6goXbmc5ukWsVbNMpRUmGKogBUYTPzA3irGmNmxViqgITOPUq9Q==
-releaseDate: '2026-12-05T03:59:15.123Z'
+  - url: rab-lem-rot-tro-setup-1.0.22.exe
+    sha512: 6+Ddd6QQlvgAxD4OetMpJWhS+3n7J12hvMK7RxC9wLuW9zuyKv6KTUOMGbVytu50yttooxMTo0p3GNKbEKNkpg==
+    size: 81569500
+path: rab-lem-rot-tro-setup-1.0.22.exe
+sha512: 6+Ddd6QQlvgAxD4OetMpJWhS+3n7J12hvMK7RxC9wLuW9zuyKv6KTUOMGbVytu50yttooxMTo0p3GNKbEKNkpg==
+releaseDate: '2026-12-05T05:10:17.434Z'

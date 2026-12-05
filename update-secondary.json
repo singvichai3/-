@@ -1,11 +1,11 @@
 {
-  "version": "1.0.21",
-  "url": "https://github.com/singvichai3/-/releases/download/V1.0.21/rab-lem-rot-tro-secondary-setup-1.0.21.exe",
-  "sha256": "e43504125333ff4d9c08d753501bf5ccfe74c7381697163dd2136c66e60b4429",
-  "publishedAt": "2026-12-05T11:01:30.000+07:00",
-  "notes": "- เธญเธฑเธเน€เธเธฃเธ”เธฃเธฐเธเธเธเนเธเธซเธฒเนเธฅเธฐเน€เธเธทเนเธญเธกเธ•เนเธญ LAN เธฃเธฐเธซเธงเนเธฒเธเน€เธเธฃเธทเนเธญเธเธซเธฅเธฑเธเนเธฅเธฐเน€เธเธฃเธทเนเธญเธเธฃเธญเธ:\n- เนเธเธฃเนเธเธฃเธกเธซเธฅเธฑเธ: เธฃเธญเธเธฃเธฑเธ UDP Multicast (239.255.77.31) เนเธฅเธฐเธเธฑเธ”เธฅเธณเธ”เธฑเธ IP เธเธฒเธฃเนเธ” LAN เธเธฃเธดเธเธเนเธญเธเธเธฒเธฃเนเธ”เธเธณเธฅเธญเธ (WSL/Hyper-V/VirtualBox/VPN)\n- เนเธเธฃเนเธเธฃเธกเธฃเธญเธ: เธชเนเธ UDP เธเนเธเธซเธฒเธ—เธธเธเธเธฒเธฃเนเธ” LAN เธเธฃเนเธญเธกเธเธฑเธ + เธชเนเธเธ IP เธงเธ LAN เธญเธฑเธ•เนเธเธกเธฑเธ•เธด (HTTP Subnet Scan) เน€เธกเธทเนเธญ UDP เธ–เธนเธเธเธฅเนเธญเธ + เธชเธฅเธฑเธเธเนเธเธซเธฒเธญเธฑเธ•เนเธเธกเธฑเธ•เธดเน€เธกเธทเนเธญ IP เน€เธ”เธดเธกเน€เธเธฅเธตเนเธขเธ",
+  "version": "1.0.22",
+  "url": "https://github.com/singvichai3/-/releases/download/V1.0.22/rab-lem-rot-tro-secondary-setup-1.0.22.exe",
+  "sha256": "562b059fc9d7d706e35880d924f32ba55e0d4e2495028be8294c0563c1edf49e",
+  "publishedAt": "2026-12-05T12:12:00.000+07:00",
+  "notes": "- อัปเกรดการเชื่อมต่อ LAN ให้เสถียรและต่อกลับอัตโนมัติ:\n- เครื่องรอง: ค้นหาเครื่องหลักใหม่อัตโนมัติเมื่อหลุดการเชื่อมต่อ (Auto-Reconnect) + รองรับการเชื่อมผ่านชื่อเครื่องหลัก (hostname) เมื่อ IP เปลี่ยน\n- เครื่องหลัก: รีเฟรช UDP Multicast อัตโนมัติหลังเครื่องตื่นจาก Sleep หรือเสียบสายแลนใหม่ + เพิ่มปุ่มเปิดพอร์ต Windows Firewall 1 คลิกในหน้า LAN Monitor",
   "appId": "com.tro.rablemrot.secondary",
   "channel": "stable",
   "signatureAlg": "ed25519",
-  "signature": "c+T8LcU8n5OvS82bCqVhSnOzbrFxdj3D9LXXEpLgRITbCIc2k7P71p+HKv2ca/LnlFdK/Q5zNe4aPyP4AeplCQ=="
+  "signature": "oK4YJEV0j5LoEeDJAqP3lZuVULlfbnVQH5X8aVgSE8JKvpReM96jv0TNuBcsY37C5T1Yzd8EGxBIiv0HIfo/AA=="
 }
