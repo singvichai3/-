@@ -1,11 +1,11 @@
 {
-  "version": "1.0.22",
-  "url": "https://github.com/singvichai3/-/releases/download/V1.0.22/rab-lem-rot-tro-secondary-setup-1.0.22.exe",
-  "sha256": "562b059fc9d7d706e35880d924f32ba55e0d4e2495028be8294c0563c1edf49e",
-  "publishedAt": "2026-12-05T12:12:00.000+07:00",
-  "notes": "- อัปเกรดการเชื่อมต่อ LAN ให้เสถียรและต่อกลับอัตโนมัติ:\n- เครื่องรอง: ค้นหาเครื่องหลักใหม่อัตโนมัติเมื่อหลุดการเชื่อมต่อ (Auto-Reconnect) + รองรับการเชื่อมผ่านชื่อเครื่องหลัก (hostname) เมื่อ IP เปลี่ยน\n- เครื่องหลัก: รีเฟรช UDP Multicast อัตโนมัติหลังเครื่องตื่นจาก Sleep หรือเสียบสายแลนใหม่ + เพิ่มปุ่มเปิดพอร์ต Windows Firewall 1 คลิกในหน้า LAN Monitor",
+  "version": "1.0.23",
+  "url": "https://github.com/singvichai3/-/releases/download/V1.0.23/rab-lem-rot-tro-secondary-setup-1.0.23.exe",
+  "sha256": "41b332866b24d8f16dcec107a91db54419216e4d5e286aa352ab04239b8cdd9d",
+  "publishedAt": "2026-12-05T12:18:00.000+07:00",
+  "notes": "- เครื่องหลัก: แก้ไขปุ่มเปิดพอร์ต Windows Firewall ให้รันคำสั่งแบบ EncodedCommand เพื่อไม่ให้ติดปัญหาเครื่องหมายคำพูดซ้อนกัน",
   "appId": "com.tro.rablemrot.secondary",
   "channel": "stable",
   "signatureAlg": "ed25519",
-  "signature": "oK4YJEV0j5LoEeDJAqP3lZuVULlfbnVQH5X8aVgSE8JKvpReM96jv0TNuBcsY37C5T1Yzd8EGxBIiv0HIfo/AA=="
+  "signature": "di2UgP7D6EdlR2L9ajHUGtD4azzyUL7FJGkeLGrLCVBK0r+5pMmamn89v+iMezzlQOAgnNfcHWx5KdDHdP0hCA=="
 }

@@ -1,6 +1,6 @@
 {
-  "version": "1.0.22",
-  "url": "https://github.com/singvichai3/-/releases/download/V1.0.22/rab-lem-rot-tro-setup-1.0.22.exe",
-  "publishedAt": "2026-12-05T12:12:00.000+07:00",
-  "notes": "- อัปเกรดการเชื่อมต่อ LAN ให้เสถียรและต่อกลับอัตโนมัติ:\n- เครื่องรอง: ค้นหาเครื่องหลักใหม่อัตโนมัติเมื่อหลุดการเชื่อมต่อ (Auto-Reconnect) + รองรับการเชื่อมผ่านชื่อเครื่องหลัก (hostname) เมื่อ IP เปลี่ยน\n- เครื่องหลัก: รีเฟรช UDP Multicast อัตโนมัติหลังเครื่องตื่นจาก Sleep หรือเสียบสายแลนใหม่ + เพิ่มปุ่มเปิดพอร์ต Windows Firewall 1 คลิกในหน้า LAN Monitor"
+  "version": "1.0.23",
+  "url": "https://github.com/singvichai3/-/releases/download/V1.0.23/rab-lem-rot-tro-setup-1.0.23.exe",
+  "publishedAt": "2026-12-05T12:18:00.000+07:00",
+  "notes": "- เครื่องหลัก: แก้ไขปุ่มเปิดพอร์ต Windows Firewall ให้รันคำสั่งแบบ EncodedCommand เพื่อไม่ให้ติดปัญหาเครื่องหมายคำพูดซ้อนกัน"
 }

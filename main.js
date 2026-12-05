@@ -1206,17 +1206,19 @@ ipcMain.handle('open-lan-firewall-ports', async () => {
     return { ok: true, message: 'รองรับเฉพาะบน Windows' };
   }
   const status = localNetworkServer ? localNetworkServer.getStatus() : {};
-  const tcpPort = Number(status.port || 39730);
-  const udpPort = Number(status.discoveryPort || 39731);
+  const tcpPort = Number(status.port) > 0 ? Number(status.port) : 39730;
+  const udpPort = Number(status.discoveryPort) > 0 ? Number(status.discoveryPort) : 39731;
   const psScript = [
     `Remove-NetFirewallRule -DisplayName 'RabLemRot-LAN-TCP','RabLemRot-LAN-UDP' -ErrorAction SilentlyContinue`,
     `New-NetFirewallRule -DisplayName 'RabLemRot-LAN-TCP' -Direction Inbound -Protocol TCP -LocalPort ${tcpPort} -Action Allow -Profile Any | Out-Null`,
     `New-NetFirewallRule -DisplayName 'RabLemRot-LAN-UDP' -Direction Inbound -Protocol UDP -LocalPort ${udpPort} -Action Allow -Profile Any | Out-Null`
   ].join('; ');
-  const outerCmd = `Start-Process powershell -Verb RunAs -Wait -ArgumentList '-NoProfile -ExecutionPolicy Bypass -Command "${psScript.replace(/"/g, '\\"')}"'`;
+  const encodedScript = Buffer.from(psScript, 'utf16le').toString('base64');
+  const outerScript = `$p = Start-Process -FilePath 'powershell.exe' -Verb RunAs -PassThru -Wait -WindowStyle Hidden -ArgumentList @('-NoProfile','-ExecutionPolicy','Bypass','-EncodedCommand','${encodedScript}'); exit $p.ExitCode`;
+  const encodedOuter = Buffer.from(outerScript, 'utf16le').toString('base64');
 
   await new Promise((resolve, reject) => {
-    const child = spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', outerCmd], {
+    const child = spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', encodedOuter], {
       windowsHide: true
     });
     let stderr = '';

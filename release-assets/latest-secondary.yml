@@ -1,8 +1,8 @@
-version: 1.0.22
+version: 1.0.23
 files:
-  - url: rab-lem-rot-tro-secondary-setup-1.0.22.exe
-    sha512: yiqWVowDLROrZlg2sRJqk2R+GcH3aABzK9stfxZrBPxV4l8AAozQAeSQDk9kpvF4J4+TrOaehC7eSgPxN5NC8A==
-    size: 81511221
-path: rab-lem-rot-tro-secondary-setup-1.0.22.exe
-sha512: yiqWVowDLROrZlg2sRJqk2R+GcH3aABzK9stfxZrBPxV4l8AAozQAeSQDk9kpvF4J4+TrOaehC7eSgPxN5NC8A==
-releaseDate: '2026-12-05T05:11:45.594Z'
+  - url: rab-lem-rot-tro-secondary-setup-1.0.23.exe
+    sha512: 1ZolZvhuAzGdXLjt0rUMuzTqik9ZNtsiO2Cvl6Xo3Kp+rNNZq+ovyoFGUpKM93BITevsbs5k8kbkk0fL+6rqcA==
+    size: 81511064
+path: rab-lem-rot-tro-secondary-setup-1.0.23.exe
+sha512: 1ZolZvhuAzGdXLjt0rUMuzTqik9ZNtsiO2Cvl6Xo3Kp+rNNZq+ovyoFGUpKM93BITevsbs5k8kbkk0fL+6rqcA==
+releaseDate: '2026-12-05T05:20:05.829Z'
